@@ -12,16 +12,12 @@ public class PlayerData : MonoBehaviour
         {"Iron", 0}
     };
 
+    public float moveSpeed = 5f;
+
+
     void Awake()
     {
         DontDestroyOnLoad(gameObject); // закрепляем, чтоб при замени сцены не пропал
-
-        // Если экземпляр уже существует, и это не мы — уничтожаем наш дубликат
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
         Instance = this;  // Назначаем этот объект глобальным
     }
 

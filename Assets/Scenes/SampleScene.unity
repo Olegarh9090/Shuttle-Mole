@@ -208,6 +208,7 @@ Transform:
   m_Children:
   - {fileID: 1114100853}
   - {fileID: 519420032}
+  - {fileID: 2091863388}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &272447699
@@ -249,8 +250,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a33b5c847f4ec5e4188a1f187d44727e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 5
   moveDirection: {x: 1, y: 0}
+  background: {fileID: 1536680617}
+  background_speed: 0.1
   obstacleMask:
     serializedVersion: 2
     m_Bits: 512
@@ -523,14 +525,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d2018ac34be9264d97c398a020323ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxDistance: 100
-  laserDuration: 0.2
+  rayLength: 15
+  laserDuration: 0.1
   hitMask:
     serializedVersion: 2
     m_Bits: 512
+  damage: 10
   rotationSpeed: 720
-  angle_range: 60
-  damage: 200
+  angle_range: 85
+  auto: 0
 --- !u!120 &1114100855
 LineRenderer:
   serializedVersion: 2
@@ -667,6 +670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 476f5ffc97633fe4bb74b6eea23639f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  moveSpeed: 5
 --- !u!4 &1494933074
 Transform:
   m_ObjectHideFlags: 0
@@ -763,7 +767,7 @@ Transform:
   m_GameObject: {fileID: 1536680617}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20, y: 0, z: 0}
+  m_LocalPosition: {x: 25, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -795,7 +799,7 @@ Transform:
   m_GameObject: {fileID: 1831648572}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25, y: 0, z: 0}
+  m_LocalPosition: {x: 115, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -816,9 +820,9 @@ MonoBehaviour:
   rockPrefabs:
   - {fileID: 2305045596799350164, guid: 516d743a1cb526748844ad52c7713b7c, type: 3}
   - {fileID: 2252718225866976041, guid: 39fc00124550c6e488664e0f85194080, type: 3}
-  areaSize: {x: 20, y: 10}
+  areaSize: {x: 200, y: 10}
   cellSize: 0.25
-  clusterCount: 30
+  clusterCount: 300
   rocksPerClusterMin: 15
   rocksPerClusterMax: 30
   gizmoColor: {r: 1, g: 1, b: 0, a: 0.4}
@@ -909,6 +913,59 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &2091863387
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2091863388}
+  - component: {fileID: 2091863389}
+  m_Layer: 0
+  m_Name: Visor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2091863388
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091863387}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 16, y: 0, z: 0.086593404}
+  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 272447697}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2091863389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091863387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f200ced638f3441b4f723a7c342752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  scanSize: {x: 12, y: 10}
+  scanOffset: {x: 0, y: 0}
+  oreLayerMask:
+    serializedVersion: 2
+    m_Bits: 512
+  priorityList:
+  - Gold
+  - Silver
+  - Iron
 --- !u!1001 &7540661697301817975
 PrefabInstance:
   m_ObjectHideFlags: 0
