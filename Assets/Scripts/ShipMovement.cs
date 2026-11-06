@@ -10,7 +10,9 @@ public class ShipMovement : MonoBehaviour
     [Header("Проверка препятствий")]
     public LayerMask obstacleMask; // Слой, где лежат камни (Rock/Ore)
     public float checkDistance = 1.5f; // Насколько далеко корабль "видит" перед собой
-    public float checkRadius = 0.4f; // Толщина корабля (радиус проверки)
+    public float xSize = 1f; // Толщина корабля (радиус проверки)
+    public float ySize = 1f;
+    
 
     private float moveSpeed => PlayerData.Instance.moveSpeed; // ссылко на значение из данных игрока
     private bool isPathClear = true;
@@ -34,29 +36,59 @@ public class ShipMovement : MonoBehaviour
 
     void CheckPath()
     {
-        // Бросаем "толстый" луч (CircleCast) вперёд, чтобы учесть габариты корабля
-        RaycastHit2D hit = Physics2D.CircleCast(
-            transform.position,
-            checkRadius,
-            moveDirection,
-            checkDistance,
-            obstacleMask
+        // // Бросаем "толстый" луч (CircleCast) вперёд, чтобы учесть габариты корабля
+        // RaycastHit2D hit = Physics2D.CircleCast(
+        //     transform.position,
+        //     checkRadius,
+        //     moveDirection,
+        //     checkDistance,
+        //     obstacleMask
+        // );
+
+
+
+        // Бросаем "толстый" луч (BoxCast) вперёд, чтобы учесть габариты корабля
+        RaycastHit2D hit = Physics2D.BoxCast(
+            transform.position,      // origin: центр коробки
+            new Vector2(xSize, ySize),               // size: размер коробки (Vector2)
+            0f,                      // angle: угол поворота коробки (0 = без поворота)
+            moveDirection,           // direction: направление броска
+            checkDistance,           // distance: максимальная дистанция
+            obstacleMask             // layerMask: слои препятствий
         );
 
         // Если луч кого-то нашел — путь занят
         isPathClear = (hit.collider == null);
     }
 
-    // Рисуем луч в редакторе
     void OnDrawGizmosSelected()
     {
         Gizmos.color = isPathClear ? Color.green : Color.red;
+        
         Vector3 start = transform.position;
         Vector3 end = start + (Vector3)(moveDirection.normalized * checkDistance);
+        Vector2 size = new Vector2(xSize, ySize);
         
-        // Рисуем линию и круги на концах
+        // Рисуем направляющую линию
         Gizmos.DrawLine(start, end);
-        Gizmos.DrawWireSphere(end, checkRadius);
-        Gizmos.DrawWireSphere(start, checkRadius);
+        DrawWireRect(end, size);
+    }
+
+    // Вспомогательный метод для отрисовки 2D-прямоугольника через Gizmos
+    private void DrawWireRect(Vector3 center, Vector2 size)
+    {
+        float halfW = size.x * 0.5f;
+        float halfH = size.y * 0.5f;
+        
+        Vector3[] corners = new Vector3[4];
+        corners[0] = center + new Vector3(-halfW, -halfH, 0f);
+        corners[1] = center + new Vector3( halfW, -halfH, 0f);
+        corners[2] = center + new Vector3( halfW,  halfH, 0f);
+        corners[3] = center + new Vector3(-halfW,  halfH, 0f);
+        
+        for (int i = 0; i < 4; i++)
+        {
+            Gizmos.DrawLine(corners[i], corners[(i + 1) % 4]);
+        }
     }
 }

@@ -5,10 +5,15 @@ using System.Collections.Generic;
 public class ShipLaser : MonoBehaviour
 {
     [Header("Настройки луча")]
-    public float rayLength = 100f;    // максимальная длина луча
+    public float rayLength = 15f;    // максимальная длина луча (Посути ручная дальность)
     public float laserDuration = 0.05f; // сколько луч виден после выстрела
     public LayerMask hitMask = ~0;      // по каким слоям бьёт (по умолчанию всё)
     public float damage = 10f;
+    public float reload_duration_set = 2f;
+    public float fire_distance = 0f; // дистанция стрельбы (при 0 не учитывается)
+    private bool reloading;
+    private float reload_duration;
+    private Rock current_target = null;
 
     [Header("Настройки поворота")]
     public float rotationSpeed = 720f;  // скорость поворота дула к мышке
@@ -17,6 +22,7 @@ public class ShipLaser : MonoBehaviour
     [Header("Режим работы")]
     public bool auto = false;
 
+
     private LineRenderer line;
     private Camera mainCam;
     private float hideTimer = 0f;
@@ -24,6 +30,7 @@ public class ShipLaser : MonoBehaviour
 
     void Awake()
     {
+        reloading = false;
         line = GetComponent<LineRenderer>();
         line.positionCount = 2;
         line.enabled = false; // изначально луч скрыт
@@ -32,20 +39,75 @@ public class ShipLaser : MonoBehaviour
 
     void Update()
     {
-        if(auto && targets.Count > 0)
+
+        if(auto) // Если включен авто режим
         {
-            AimAtTarget(targets[0].transform.position);
-            FireLaser();
+            current_target = GetNearestTarget();
+            if (current_target != null)
+            {
+                AimAtTarget(current_target.transform.position);
+                if (Shout_is_available()) FireLaser();
+            }
         }
         else
         {
+            // Ручной режим
             if(line.enabled == false) AimAtMouse(); // чисто чтобы луч не двигался пока стрелял
             if (Input.GetMouseButtonDown(0)) // левая кнопка мыши - стрелять
             {
-                FireLaser();
-            }
+                if(Shout_is_available()) FireLaser();
+            }   
         }
 
+        timers();
+    }
+
+    private bool Shout_is_available()
+    {
+        return reloading == false && IsTargetInRange(current_target, fire_distance);
+    }
+
+    private bool IsTargetInRange(Rock target, float range) // Проверка что оружие дотягивается до цели
+    {
+        if (range == 0) return true;
+        if (target == null) return false;
+        Vector2 myPos = transform.position;
+        Vector2 targetPos = target.transform.position;
+        float dx = targetPos.x - myPos.x;
+        float dy = targetPos.y - myPos.y;
+        return (dx * dx + dy * dy) <= range * range;
+    }
+
+    private Rock GetNearestTarget() // Функция возвращает ближайшую цель
+    {
+        var list = targets;
+        if (list == null || list.Count == 0) return null;
+
+        Vector2 myPos = transform.position;
+        Rock nearest = null;
+        float bestSqrDist = float.MaxValue;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            Rock rock = list[i];
+            if (rock == null) continue; // объект мог быть уничтожен
+
+            Vector2 rockPos = rock.transform.position;
+            float dx = rockPos.x - myPos.x;
+            float dy = rockPos.y - myPos.y;
+            float sqrDist = dx * dx + dy * dy;
+
+            if (sqrDist < bestSqrDist)
+            {
+                bestSqrDist = sqrDist;
+                nearest = rock;
+            }
+        }
+        return nearest;
+    }
+
+    private void timers()
+    {
         // отключение луча по таймеру
         if (line.enabled)
         {
@@ -53,17 +115,24 @@ public class ShipLaser : MonoBehaviour
             if (hideTimer <= 0f)
                 line.enabled = false;
         }
+
+        // перезарядка
+        if (reload_duration > 0)
+        {
+            reload_duration -= Time.deltaTime;
+        }
+        else {reloading = false;}
     }
 
     // --- Поворот дула к мышке ---
-    void AimAtMouse()
+    private void AimAtMouse()
     {
         Vector3 mouseWorld = mainCam.ScreenToWorldPoint(Input.mousePosition); // Получаем позицию мышки
         AimAtTarget(mouseWorld);
     }
 
     // --- Поворот дула к цели ---
-    void AimAtTarget(Vector3 targetPos)
+    private void AimAtTarget(Vector3 targetPos)
     {
         Vector3 direction = targetPos - transform.position;
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -76,9 +145,8 @@ public class ShipLaser : MonoBehaviour
         transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
     }
 
-
     // --- Выстрел лучом ---
-    void FireLaser()
+    private void FireLaser()
     {
         Vector3 origin = transform.position;
         Vector3 direction = transform.right;
@@ -104,5 +172,8 @@ public class ShipLaser : MonoBehaviour
         line.SetPosition(1, endPoint);
         line.enabled = true;
         hideTimer = laserDuration;
+
+        reloading = true;
+        reload_duration = reload_duration_set;
     }
 }

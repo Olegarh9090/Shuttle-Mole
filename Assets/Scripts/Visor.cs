@@ -17,9 +17,7 @@ public class Visor : MonoBehaviour
 
     // Публичное свойство для лазеров, чтобы они забирали цели
     public List<Rock> CurrentTargets => currentTargets;
-
-    private Collider2D[] scanResults = new Collider2D[50]; // Буфер для поиска
-
+    private Collider2D[] scanResults = new Collider2D[500]; // Буфер для поиска
     public static Visor Instance { get; private set; }
 
     void Awake()
@@ -50,27 +48,6 @@ public class Visor : MonoBehaviour
                 currentTargets.Add(ore);
             }
         }
-
-        // Сортируем список по приоритету (используя OreData)
-        currentTargets.Sort((a, b) => 
-        {
-            int prioA = GetOrePriority(a);
-            int prioB = GetOrePriority(b);
-            return prioB.CompareTo(prioA); // Сортировка по убыванию
-        });
-    }
-
-    int GetOrePriority(Rock ore)
-    {
-        OreData data = ore.GetComponent<OreData>();
-        if (data == null) return 0;
-
-        // Ищем индекс руды в списке приоритетов
-        int index = priorityList.IndexOf(data.oreType);
-        if (index == -1) return 0; // Если руды нет в списке — она в самом конце
-
-        // Инвертируем индекс: 0-й в списке = самый высокий приоритет
-        return priorityList.Count - index; 
     }
 
     // Рисуем прямоугольную зону в редакторе
