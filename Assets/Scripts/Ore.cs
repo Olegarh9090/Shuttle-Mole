@@ -2,13 +2,15 @@ using UnityEngine;
 
 public class Ore : Rock
 {
-    public long count_of_ore = 100; // количество руды добваемое с кусочка
-    public string ore_name; // название руды
+    public long cost = 100; // стоимость руды в кусочке
 
-    protected override void Harvest() // добыча
+    protected override void Harvest(Wallet wallet) // добыча
     {
-        Debug.Log("Harvested");
-        PlayerData.Instance.Colected_Ores[ore_name] += count_of_ore;
-        Debug.Log(PlayerData.Instance.Colected_Ores[ore_name]);
+        if(wallet != null) // если есть кашелек значит дрон, инче корабль
+        {
+            wallet.money += cost;
+        }
+        else { PlayerData.Instance.wallet.money += cost;}
+        Debug.Log(PlayerData.Instance.wallet.money);
     } 
 }

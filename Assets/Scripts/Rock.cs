@@ -22,7 +22,7 @@ public class Rock : MonoBehaviour
         if (sr != null) originalColor = sr.color;
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, Wallet wallet)
     {
         currentHealth -= damage;
 
@@ -33,7 +33,7 @@ public class Rock : MonoBehaviour
             flashRoutine = StartCoroutine(Flash());
         }
 
-        if (currentHealth <= 0f) Die();
+        if (currentHealth <= 0f) Die(wallet);
     }
 
     IEnumerator Flash() // функция изменения цвета при добыче
@@ -44,11 +44,11 @@ public class Rock : MonoBehaviour
         flashRoutine = null;
     }
 
-    void Die() // уничтожение обекта
+    void Die(Wallet wallet) // уничтожение обекта
     {
-        Harvest(); // добыча в наследниках
+        Harvest(wallet); // добыча в наследниках
         Destroy(gameObject);
     }
     
-    protected virtual void Harvest(){} // для наследников
+    protected virtual void Harvest(Wallet wallet){} // для наследников
 }
