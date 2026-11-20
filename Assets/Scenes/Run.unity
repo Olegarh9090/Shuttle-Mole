@@ -1052,6 +1052,7 @@ MonoBehaviour:
   checkDistance: 5
   xSize: 1
   ySize: 10
+  end_of_level: -100
 --- !u!1 &289721813
 GameObject:
   m_ObjectHideFlags: 0
@@ -6987,6 +6988,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   wallet: {fileID: 0}
   moveSpeed: 5
+  energy: 10000
 --- !u!4 &1494933074
 Transform:
   m_ObjectHideFlags: 0

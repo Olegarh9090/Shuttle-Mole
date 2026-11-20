@@ -71,7 +71,7 @@ public class ShipLaser : MonoBehaviour
 
     private bool Shout_is_available()
     {
-        return reloading == false && IsTargetInRange(current_target, fire_distance);
+        return reloading == false && IsTargetInRange(current_target, fire_distance) && PlayerData.Instance.energy > 0;
     }
 
     private bool IsTargetInRange(Rock target, float range)
@@ -173,6 +173,7 @@ public class ShipLaser : MonoBehaviour
         line.enabled = true;
         hideTimer = laserDuration;
 
+        PlayerData.Instance.energy--;
         reloading = true;
         reload_duration = reload_duration_set;
     }

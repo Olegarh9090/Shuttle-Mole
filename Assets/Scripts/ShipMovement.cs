@@ -12,7 +12,7 @@ public class ShipMovement : MonoBehaviour
     public float checkDistance = 1.5f; // Насколько далеко корабль "видит" перед собой
     public float xSize = 1f; // Толщина корабля (радиус проверки)
     public float ySize = 1f;
-    
+    public float end_of_level = 100f;
 
     private float moveSpeed => PlayerData.Instance.moveSpeed; // ссылко на значение из данных игрока
     private bool isPathClear = true;
@@ -23,7 +23,8 @@ public class ShipMovement : MonoBehaviour
 
         if (isPathClear)
         {
-            // Летим вперёд
+            if(transform.position.x > end_of_level || PlayerData.Instance.energy == 0)
+                SceneLoader.Instance.GoToScene("Menu");
             Move();
         }
     }

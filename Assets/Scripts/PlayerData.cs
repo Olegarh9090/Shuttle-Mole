@@ -9,7 +9,7 @@ public class PlayerData : MonoBehaviour
     
     public Wallet wallet;
     public float moveSpeed = 5f;
-    
+    public float energy = 100f;
     void Awake()
     {
         if (wallet == null)
