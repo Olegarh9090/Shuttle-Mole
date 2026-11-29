@@ -17,4 +17,5 @@ public class SceneLoader : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         Instance = this;
     }
+
 }
