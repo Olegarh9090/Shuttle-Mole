@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Security;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +18,19 @@ public class UpgradeNode : MonoBehaviour
     public Color availableColor = new Color(1f, 0.85f, 0.3f);
     public Color purchasedColor = new Color(0.3f, 0.85f, 0.4f);
     [Range(0.3f, 1f)] public float selectedDarken = 0.9f;
+
+    [Header("эффект улучшения '+'")]
+    public float damage_dron_bust = 0f;
+    public float max_energy_bust = 0f;
+    public float attake_speed_bust = 0f;
+
+    public float additional_selary = 0f;
+
+    [Header("эффект улучшения '*'")]
+
+    public float damage_dron_multiple = 0f;
+    public float max_energy_multiple = 0f;
+    public float attake_speed_multiple = 0f;
 
     public bool IsPurchased { get; private set; }
     public bool IsSelected { get; private set; }
@@ -46,7 +60,12 @@ public class UpgradeNode : MonoBehaviour
     {
         if (!CanPurchase) return;
         IsPurchased = true;
+        
         // сюда позже добавится реальный эффект улучшения
+        var player = PlayerData.Instance;
+        player.result_dron_damage += damage_dron_bust;
+        player.result_max_energy += max_energy_bust;
+        player.additional_selary += additional_selary;
     }
 
     public void SetSelected(bool value)

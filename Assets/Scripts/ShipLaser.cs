@@ -7,7 +7,7 @@ public class ShipLaser : MonoBehaviour
     [Header("Настройки луча")]
     public float laserDuration = 0.05f;
     public LayerMask hitMask = ~0;
-    public float damage = 10f;
+    private float damage => PlayerData.Instance.result_dron_damage;
     public float reload_duration_set = 2f;
     public float fire_distance = 0f;
     private bool reloading;
@@ -71,7 +71,12 @@ public class ShipLaser : MonoBehaviour
 
     private bool Shout_is_available()
     {
-        return reloading == false && IsTargetInRange(current_target, fire_distance) && PlayerData.Instance.energy > 0;
+        return reloading == false && IsTargetInRange(current_target, fire_distance) && Energy_is_enought();
+    }
+
+    private bool Energy_is_enought()
+    {
+        return PlayerData.Instance.current_energy > 0;
     }
 
     private bool IsTargetInRange(Rock target, float range)
@@ -172,9 +177,9 @@ public class ShipLaser : MonoBehaviour
         line.SetPosition(1, endPoint);
         line.enabled = true;
         hideTimer = laserDuration;
-
-        PlayerData.Instance.energy--;
+        PlayerData.Instance.Consume_energy();
         reloading = true;
         reload_duration = reload_duration_set;
     }
+
 }

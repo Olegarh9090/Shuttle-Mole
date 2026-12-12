@@ -1,3 +1,4 @@
+using System.Security;
 using UnityEngine;
 
 public class Ore : Rock
@@ -8,7 +9,7 @@ public class Ore : Rock
     {
         if(wallet != null) // если есть кашелек значит дрон, инче корабль
         {
-            wallet.money += cost;
+            wallet.money += (long)cost + (long)PlayerData.Instance.additional_selary;
         }
         else { PlayerData.Instance.wallet.money += cost;}
         Debug.Log(PlayerData.Instance.wallet.money);
