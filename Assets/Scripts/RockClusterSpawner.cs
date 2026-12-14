@@ -10,6 +10,9 @@ public class ClusterSpawner : MonoBehaviour
     public Vector2 areaSize = new Vector2(20f, 12f);
     public float cellSize = 1f;
 
+    [Tooltip("Точка, от которой считается удалённость камней. Если пусто — позиция генератора.")]
+    public Transform spawnOrigin;
+
     [Header("Кластеры")]
     public int clusterCount = 5;
     public int rocksPerClusterMin = 3;
@@ -17,6 +20,15 @@ public class ClusterSpawner : MonoBehaviour
 
     private HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
     private int cellsX, cellsY;
+
+    // Кэш настроек префабов (чтобы не дёргать GetComponent на каждый камень)
+    private class PrefabEntry
+    {
+        public GameObject prefab;
+        public RockSpawnSettings settings;
+    }
+
+    private readonly List<PrefabEntry> prefabEntries = new List<PrefabEntry>();
 
     void Start()
     {
@@ -34,6 +46,7 @@ public class ClusterSpawner : MonoBehaviour
         cellsX = Mathf.FloorToInt(areaSize.x / cellSize);
         cellsY = Mathf.FloorToInt(areaSize.y / cellSize);
         occupied.Clear();
+        BuildPrefabEntries();
 
         for (int c = 0; c < clusterCount; c++)
         {
@@ -42,7 +55,7 @@ public class ClusterSpawner : MonoBehaviour
             if (startCell.x == -1) continue; // Если места нет - пропускаем
 
             // 2. Создаем первый камень кластера
-            AddRock(startCell);
+            if (!AddRock(startCell)) continue; // в этом месте нет подходящего префаба
             List<Vector2Int> clusterCells = new List<Vector2Int> { startCell };
 
             // 3. Определяем размер текущего кластера
@@ -54,9 +67,8 @@ public class ClusterSpawner : MonoBehaviour
                 // Ищем место для нового камня, прилепленного к уже существующим
                 Vector2Int newCell = GetAdjacentFreeCell(clusterCells);
                 
-                if (newCell.x != -1) 
+                if (newCell.x != -1 && AddRock(newCell))
                 {
-                    AddRock(newCell);
                     clusterCells.Add(newCell);
                 }
                 else
@@ -148,11 +160,24 @@ public class ClusterSpawner : MonoBehaviour
         return candidates[candidates.Count - 1]; // fallback
     }
 
-    // Создает камень в нужной клетке
-    void AddRock(Vector2Int cell)
+    void BuildPrefabEntries()
     {
-        occupied.Add(cell);
+        prefabEntries.Clear();
+        foreach (var prefab in rockPrefabs)
+        {
+            if (prefab == null) continue;
+            prefabEntries.Add(new PrefabEntry
+            {
+                prefab = prefab,
+                settings = prefab.GetComponent<RockSpawnSettings>()
+            });
+        }
+    }
 
+    // Создает камень в нужной клетке.
+    // Возвращает false, если для этой удалённости нет ни одного подходящего префаба.
+    bool AddRock(Vector2Int cell)
+    {
         float originX = transform.position.x - areaSize.x / 2f;
         float originY = transform.position.y - areaSize.y / 2f;
 
@@ -161,8 +186,56 @@ public class ClusterSpawner : MonoBehaviour
             originY + (cell.y + 0.5f) * cellSize
         );
 
-        GameObject prefab = rockPrefabs[Random.Range(0, rockPrefabs.Count)];
+        Vector2 distanceOrigin = spawnOrigin != null
+            ? (Vector2)spawnOrigin.position
+            : (Vector2)transform.position;
+
+        GameObject prefab = PickPrefab(Vector2.Distance(worldPos, distanceOrigin));
+        if (prefab == null) return false;
+
+        occupied.Add(cell);
         Instantiate(prefab, worldPos, Quaternion.identity, transform);
+        return true;
+    }
+
+    // Взвешенный выбор префаба среди тех, чей диапазон дистанции подходит
+    GameObject PickPrefab(float distanceFromSpawn)
+    {
+        float totalWeight = 0f;
+        for (int i = 0; i < prefabEntries.Count; i++)
+        {
+            if (!IsAllowed(prefabEntries[i], distanceFromSpawn)) continue;
+            totalWeight += WeightOf(prefabEntries[i]);
+        }
+
+        if (totalWeight <= 0f) return null;
+
+        float roll = Random.value * totalWeight;
+        for (int i = 0; i < prefabEntries.Count; i++)
+        {
+            if (!IsAllowed(prefabEntries[i], distanceFromSpawn)) continue;
+
+            roll -= WeightOf(prefabEntries[i]);
+            if (roll <= 0f) return prefabEntries[i].prefab;
+        }
+
+        // Страховка от погрешности float
+        for (int i = prefabEntries.Count - 1; i >= 0; i--)
+            if (IsAllowed(prefabEntries[i], distanceFromSpawn))
+                return prefabEntries[i].prefab;
+
+        return null;
+    }
+
+    // Префаб без настроек считается доступным везде с весом 1
+    bool IsAllowed(PrefabEntry entry, float distanceFromSpawn)
+    {
+        return entry.settings == null || entry.settings.CanSpawnAt(distanceFromSpawn);
+    }
+
+    float WeightOf(PrefabEntry entry)
+    {
+        return entry.settings != null ? entry.settings.spawnWeight : 1f;
     }
 
     // Генератор чисел с нормальным распределением (среднее 0, отклонение 1)

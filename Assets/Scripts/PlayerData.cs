@@ -33,15 +33,40 @@ public class PlayerData : MonoBehaviour
     public float base_attake_speed = 1.0f;
     public float result_attake_speed = 1.0f;
 
+    [Header("Дроны")]
+    public int base_drone_count = 0;
+    public int result_drone_count = 0;
 
+    [Header("Улучшения")]
+    [Tooltip("ID всех купленных улучшений. Живёт вместе с PlayerData между сценами.")]
+    [SerializeField] List<string> purchased_upgrades = new List<string>();
+
+    public bool IsUpgradePurchased(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return false;
+        return purchased_upgrades.Contains(id);
+    }
+
+    public void MarkUpgradePurchased(string id)
+    {
+        if (string.IsNullOrEmpty(id) || purchased_upgrades.Contains(id)) return;
+        purchased_upgrades.Add(id);
+    }
 
     
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);   // в сцене Run уже есть живой PlayerData
+            return;
+        }
+
         if (wallet == null)
-            wallet = GetComponent<Wallet>();      // если Wallet на том же объекте
+            wallet = GetComponent<Wallet>();
         if (wallet == null)
-            wallet = gameObject.AddComponent<Wallet>(); // создать компонент
+            wallet = gameObject.AddComponent<Wallet>();
+
         DontDestroyOnLoad(gameObject);
         Instance = this;
     }

@@ -33,6 +33,15 @@ public class UpgradeTree : MonoBehaviour
         linesContainer.SetAsFirstSibling();
         GetComponentsInChildren(true, _nodes);
 
+        // Восстанавливаем купленные улучшения после загрузки сцены
+        var seenIDs = new HashSet<string>();
+        foreach (var node in _nodes)
+        {
+            node.LoadPurchasedState();
+            if (!seenIDs.Add(node.UpgradeID))
+                Debug.LogWarning($"UpgradeTree: повторяющийся ID улучшения \"{node.UpgradeID}\". Задайте разный upgradeID у нод.", node);
+        }
+
         foreach (var node in _nodes)
         {
             var n = node; // копия для замыкания
