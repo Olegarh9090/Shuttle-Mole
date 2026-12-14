@@ -18,10 +18,19 @@ public class ShipMovement : MonoBehaviour
 
     private float moveSpeed => PlayerData.Instance.moveSpeed; // ссылко на значение из данных игрока
     private bool isPathClear = true;
+    
+    void Start()
+    {
+        PlayerData.Instance.current_energy = PlayerData.Instance.result_max_energy;
+    }
+    
+    
     void Update()
     {
         if(transform.position.x > end_of_level || PlayerData.Instance.current_energy <= 0)
+        {
                 SceneLoader.Instance.GoToScene("Menu");
+        }
         CheckPath();
 
         if (isPathClear)

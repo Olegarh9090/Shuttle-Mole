@@ -157,8 +157,9 @@ public class ShipLaser : MonoBehaviour
 
     private void FireLaser()
     {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySound(shootSound);
 
-        AudioManager.Instance.PlaySound(shootSound);
         Vector3 origin = transform.position;
         Vector3 direction = transform.right;
         RaycastHit2D hit2D = Physics2D.Raycast(origin, direction, fire_distance > 0f ? fire_distance : 100f, hitMask);
