@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a8a0df9336570d48b6a6328589914c0, type: 3}
+  m_Name: Shoot
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c0393f03dd022c641a14ea6ab63761be, type: 3}
+  - {fileID: 8300000, guid: 5fe3fa54c5f860347acbf227a9074c71, type: 3}
+  - {fileID: 8300000, guid: 5f3e99e1a4466644a876c58c9a92d2b7, type: 3}
+  - {fileID: 8300000, guid: 0e513ec0ba30504459f331eec4dd050b, type: 3}
+  volume: 1
+  pitchRange: {x: 1, y: 1}
+  category: 0

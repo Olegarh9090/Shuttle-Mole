@@ -129,6 +129,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -409,7 +422,19 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      "\u041A\u0430\u043C\u043D\u0438_0": 933011682351409371
+      "\u041A\u0430\u043C\u043D\u0438_1": 5966046054357326036
+      "\u041A\u0430\u043C\u043D\u0438_10": -7030523896840256858
+      "\u041A\u0430\u043C\u043D\u0438_11": -2287008505537122330
+      "\u041A\u0430\u043C\u043D\u0438_2": -3050772893006194167
+      "\u041A\u0430\u043C\u043D\u0438_3": -3811879337365854291
+      "\u041A\u0430\u043C\u043D\u0438_4": -318146789500200640
+      "\u041A\u0430\u043C\u043D\u0438_5": 788311306086289413
+      "\u041A\u0430\u043C\u043D\u0438_6": -3974562850594013387
+      "\u041A\u0430\u043C\u043D\u0438_7": 4117551031507316719
+      "\u041A\u0430\u043C\u043D\u0438_8": 971356991926016443
+      "\u041A\u0430\u043C\u043D\u0438_9": -6053512411711465542
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

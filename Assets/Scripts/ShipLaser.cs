@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using GameAudio;
 
 [RequireComponent(typeof(LineRenderer))]
 public class ShipLaser : MonoBehaviour
@@ -28,6 +29,8 @@ public class ShipLaser : MonoBehaviour
 
     private List<Rock> targets =>
         Visor.Instance != null ? Visor.Instance.CurrentTargets : null;
+
+    [SerializeField] private SoundEffect shootSound;
 
     void Awake()
     {
@@ -154,6 +157,8 @@ public class ShipLaser : MonoBehaviour
 
     private void FireLaser()
     {
+
+        AudioManager.Instance.PlaySound(shootSound);
         Vector3 origin = transform.position;
         Vector3 direction = transform.right;
         RaycastHit2D hit2D = Physics2D.Raycast(origin, direction, fire_distance > 0f ? fire_distance : 100f, hitMask);
